@@ -41,7 +41,32 @@ public class GameActivity extends AppCompatActivity implements MarsRenderer.List
         findViewById(R.id.btnScan).setOnClickListener(v -> surface.scan());
         findViewById(R.id.btnMenu).setOnClickListener(v -> finish());
 
+        bindDirectionalButtons();
         showBriefing();
+    }
+
+    private void bindDirectionalButtons() {
+        bindButton(R.id.btnUp, 0f, -1f);
+        bindButton(R.id.btnDown, 0f, 1f);
+        bindButton(R.id.btnLeft, -1f, 0f);
+        bindButton(R.id.btnRight, 1f, 0f);
+    }
+
+    private void bindButton(int resId, float x, float y) {
+        android.view.View btn = findViewById(resId);
+        if (btn == null) return;
+        btn.setOnTouchListener((v, event) -> {
+            switch (event.getAction()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    surface.setJoystick(x, y);
+                    return true;
+                case android.view.MotionEvent.ACTION_UP:
+                case android.view.MotionEvent.ACTION_CANCEL:
+                    surface.setJoystick(0f, 0f);
+                    return true;
+            }
+            return false;
+        });
     }
 
     private void showBriefing() {

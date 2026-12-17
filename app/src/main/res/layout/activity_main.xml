@@ -35,10 +35,20 @@
             android:orientation="vertical" />
 
         <Button
+            android:id="@+id/btnColony"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:backgroundTint="#22D3EE"
+            android:text="🌐 2D ALGORITHMIC GRAPH PUZZLES (10 MISSIONS)"
+            android:textColor="#0F1220"
+            android:textStyle="bold" />
+
+        <Button
             android:id="@+id/btnStory"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="12dp"
             android:text="READ THE STORY" />
 
         <TextView

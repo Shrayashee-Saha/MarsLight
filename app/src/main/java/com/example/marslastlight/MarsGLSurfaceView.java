@@ -31,6 +31,13 @@ public class MarsGLSurfaceView extends GLSurfaceView {
         if (renderer != null) renderer.start();
     }
 
+    public void setJoystick(float x, float y) {
+        if (renderer != null) {
+            renderer.joyX = x;
+            renderer.joyY = y;
+        }
+    }
+
     /** Tells the renderer how a puzzle ended. Runs on the GL thread. */
     public void resolvePuzzle(int tx, int ty, boolean success) {
         if (renderer != null) queueEvent(() -> renderer.resolvePuzzle(tx, ty, success));

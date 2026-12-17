@@ -22,6 +22,11 @@ public class MainActivity extends AppCompatActivity {
             story.putExtra("replay", true);
             startActivity(story);
         });
+
+        findViewById(R.id.btnColony).setOnClickListener(v -> {
+            Intent colony = new Intent(this, StrategyActivity.class);
+            startActivity(colony);
+        });
     }
 
     @Override

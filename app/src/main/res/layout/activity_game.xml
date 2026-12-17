@@ -85,11 +85,73 @@
         android:text="Find the stranded rover!"
         android:textColor="#E8ECF8" />
 
+    <!-- Movement Controller D-Pad Layout -->
+    <RelativeLayout
+        android:id="@+id/controllerLayout"
+        android:layout_width="150dp"
+        android:layout_height="150dp"
+        android:layout_gravity="bottom|start"
+        android:layout_margin="16dp"
+        android:background="#4415192D"
+        android:padding="4dp">
+
+        <Button
+            android:id="@+id/btnUp"
+            android:layout_width="45dp"
+            android:layout_height="45dp"
+            android:layout_alignParentTop="true"
+            android:layout_centerHorizontal="true"
+            android:backgroundTint="#22D3EE"
+            android:padding="0dp"
+            android:text="▲"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnDown"
+            android:layout_width="45dp"
+            android:layout_height="45dp"
+            android:layout_alignParentBottom="true"
+            android:layout_centerHorizontal="true"
+            android:backgroundTint="#22D3EE"
+            android:padding="0dp"
+            android:text="▼"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnLeft"
+            android:layout_width="45dp"
+            android:layout_height="45dp"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:backgroundTint="#22D3EE"
+            android:padding="0dp"
+            android:text="◄"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnRight"
+            android:layout_width="45dp"
+            android:layout_height="45dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:backgroundTint="#22D3EE"
+            android:padding="0dp"
+            android:text="►"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+    </RelativeLayout>
+
     <Button
         android:id="@+id/btnScan"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="20dp"
-        android:text="SCAN ROUTE" />
+        android:backgroundTint="#FFC107"
+        android:text="🔍 SCAN ROUTE"
+        android:textColor="#0F1220"
+        android:textStyle="bold" />
 </FrameLayout>
