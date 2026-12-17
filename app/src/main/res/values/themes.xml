@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.MarsLastLight" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#0F1220</item>
+        <item name="colorSecondary">#22D3EE</item>
+        <item name="android:windowBackground">#0F1220</item>
+    </style>
+</resources>

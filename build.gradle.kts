@@ -1,0 +1,4 @@
+// Top-level build file: plugin versions shared by all modules.
+plugins {
+    id("com.android.application") version "8.5.2" apply false
+}

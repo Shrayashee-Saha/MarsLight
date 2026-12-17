@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.example.marslastlight.MarsGLSurfaceView
+        android:id="@+id/gameSurface"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:background="#CC0F1220"
+        android:orientation="horizontal"
+        android:padding="12dp">
+
+        <TextView
+            android:id="@+id/hudOxygen"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="OXYGEN 100%"
+            android:textColor="#22D3EE"
+            android:textStyle="bold" />
+
+        <ProgressBar
+            android:id="@+id/hudOxygenBar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="120dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:max="100"
+            android:progressTint="#22D3EE"
+            android:progressBackgroundTint="#2A3350" />
+
+        <TextView
+            android:id="@+id/hudEnergy"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="ENERGY 100%"
+            android:textColor="#FFC107"
+            android:textStyle="bold" />
+
+        <ProgressBar
+            android:id="@+id/hudEnergyBar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="120dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:max="100"
+            android:progressTint="#FFC107"
+            android:progressBackgroundTint="#2A3350" />
+
+        <Button
+            android:id="@+id/btnMenu"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="MENU" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/hudObjective"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="64dp"
+        android:background="#990F1220"
+        android:padding="6dp"
+        android:text="ROVERS 0/1"
+        android:textColor="#E8ECF8"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/hudMessage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="110dp"
+        android:background="#990F1220"
+        android:padding="8dp"
+        android:text="Find the stranded rover!"
+        android:textColor="#E8ECF8" />
+
+    <Button
+        android:id="@+id/btnScan"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="20dp"
+        android:text="SCAN ROUTE" />
+</FrameLayout>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0F1220">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="PIPE NETWORK: maximum flow"
+            android:textColor="#FACC15"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textColor="#D6DCEE"
+            android:textSize="16sp"
+            android:text="The Plant (source) pumps energy through the pipes to the Relay Dome (sink). Each pipe has a capacity in units per hour. What is the maximum energy flow the network can carry? Use HINT to follow the augmenting paths." />
+        <TextView
+            android:id="@+id/puzzleResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textColor="#FF6B6B"
+            android:textSize="16sp" />
+        <Button android:id="@+id/choice0" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" />
+        <Button android:id="@+id/choice1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
+        <Button android:id="@+id/choice2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
+        <Button android:id="@+id/choice3" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
+        <Button android:id="@+id/btnHint" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="HINT" />
+        <Button android:id="@+id/btnLeave" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="LEAVE TERMINAL" />
+    </LinearLayout>
+</ScrollView>
