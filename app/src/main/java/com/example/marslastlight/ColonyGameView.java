@@ -96,6 +96,75 @@ public class ColonyGameView extends View {
 
     public void setListener(Listener l) { listener = l; }
 
+    public void runDijkstraGridScan() {
+        List<List<int[]>> adj = new ArrayList<>();
+        for (int i = 0; i < 36; i++) adj.add(new ArrayList<>());
+
+        int[] dr = {-1, 1, 0, 0};
+        int[] dc = {0, 0, -1, 1};
+
+        for (int r = 0; r < 6; r++) {
+            for (int c = 0; c < 6; c++) {
+                int u = r * 6 + c;
+                for (int k = 0; k < 4; k++) {
+                    int nr = r + dr[k];
+                    int nc = c + dc[k];
+                    if (nr >= 0 && nr < 6 && nc >= 0 && nc < 6) {
+                        int v = nr * 6 + nc;
+                        int weight = dijkstraWeights[nr][nc];
+                        adj.get(u).add(new int[]{v, weight});
+                    }
+                }
+            }
+        }
+
+        Dijkstra.Result res = Dijkstra.shortestPath(36, adj, 0, 35);
+        if (res.dist != -1) {
+            dijkstraPath.clear();
+            for (int node : res.path) {
+                int r = node / 6;
+                int c = node % 6;
+                dijkstraPath.add(new int[]{c, r});
+            }
+            invalidate();
+            if (listener != null) {
+                listener.onInspected("Dijkstra Computed Shortest Path: " + (res.path.size() - 1) + " steps, Risk: " + res.dist);
+            }
+        }
+    }
+
+    public void runDijkstraMSTScan() {
+        List<List<int[]>> adj = new ArrayList<>();
+        for (int i = 0; i < 9; i++) adj.add(new ArrayList<>());
+
+        for (int[] def : kruskalEdgeDefs) {
+            int u = def[0], v = def[1], w = def[2];
+            adj.get(u).add(new int[]{v, w});
+            adj.get(v).add(new int[]{u, w});
+        }
+
+        Dijkstra.Result res = Dijkstra.shortestPath(9, adj, 0, 8);
+        if (res.dist != -1) {
+            kruskalEdges.clear();
+            for (int i = 0; i < res.path.size() - 1; i++) {
+                int u = res.path.get(i);
+                int v = res.path.get(i + 1);
+                int weight = 5;
+                for (int[] def : kruskalEdgeDefs) {
+                    if ((def[0] == u && def[1] == v) || (def[0] == v && def[1] == u)) {
+                        weight = def[2];
+                        break;
+                    }
+                }
+                kruskalEdges.add(new Kruskal.Edge(u, v, weight));
+            }
+            invalidate();
+            if (listener != null) {
+                listener.onInspected("Dijkstra Shortest Route Scan to Pathfinder Rover: " + (res.path.size() - 1) + " hops, Cost: " + res.dist + " kW");
+            }
+        }
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         if (event.getAction() == MotionEvent.ACTION_DOWN) {
@@ -104,6 +173,10 @@ public class ColonyGameView extends View {
 
             switch (missionNumber) {
                 case 1: { // Kruskal MST
+                    if (y > h - 140f) {
+                        runDijkstraMSTScan();
+                        return true;
+                    }
                     float[][] nodes = getKruskalNodePositions(w, h);
                     for (int i = 0; i < nodes.length; i++) {
                         if (Math.hypot(nodes[i][0] - x, nodes[i][1] - y) < 45f) {
@@ -122,6 +195,10 @@ public class ColonyGameView extends View {
                     break;
                 }
                 case 2: { // Dijkstra Grid Pathfinding
+                    if (y > h - 140f) {
+                        runDijkstraGridScan();
+                        return true;
+                    }
                     float size = Math.min(w, h * 0.65f);
                     float startX = (w - size) / 2f;
                     float startY = (h - size) / 2f + 40f;
@@ -475,7 +552,7 @@ public class ColonyGameView extends View {
                 textPaint.setTextSize(12f * density);
                 textPaint.setColor(0xFFE2E8F0);
                 textPaint.setFakeBoldText(false);
-                canvas.drawText("Tap any 2 habitats to toggle power cable. Connect all 9 with min cost.", w / 2f, 56f * density, textPaint);
+                canvas.drawText("Tap any 2 habitats to toggle cable, or tap button below to run Dijkstra Route Scan.", w / 2f, 56f * density, textPaint);
                 int cost = 0;
                 for (Kruskal.Edge e : kruskalEdges) cost += e.weight;
                 canvas.drawText(String.format(Locale.US, "Active Cables: %d/8  |  Total Cable Cost: %d kW", kruskalEdges.size(), cost), w / 2f, 76f * density, textPaint);
@@ -496,11 +573,14 @@ public class ColonyGameView extends View {
                 }
                 paint.setPathEffect(null);
 
-                // Draw active MST edges
+                // Draw active MST edges with directional arrows
                 paint.setStrokeWidth(5f * density);
                 paint.setColor(0xFFFFC107);
                 for (Kruskal.Edge e : kruskalEdges) {
-                    canvas.drawLine(nodes[e.u][0], nodes[e.u][1], nodes[e.v][0], nodes[e.v][1], paint);
+                    float x1 = nodes[e.u][0], y1 = nodes[e.u][1];
+                    float x2 = nodes[e.v][0], y2 = nodes[e.v][1];
+                    canvas.drawLine(x1, y1, x2, y2, paint);
+                    drawArrow(canvas, x1, y1, x2, y2, paint, density);
                 }
 
                 // Draw habitats
@@ -517,6 +597,21 @@ public class ColonyGameView extends View {
                     textPaint.setFakeBoldText(true);
                     canvas.drawText("H" + i, cx, cy + 4f * density, textPaint);
                 }
+
+                // Draw SCAN ROUTE (DIJKSTRA) Button
+                float btnY = h - 60f * density;
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(0xFF1E293B);
+                RectF bScan = new RectF(w * 0.20f, btnY - 20f * density, w * 0.80f, btnY + 20f * density);
+                canvas.drawRoundRect(bScan, 12f, 12f, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(2f * density);
+                paint.setColor(0xFFFFC107);
+                canvas.drawRoundRect(bScan, 12f, 12f, paint);
+
+                textPaint.setTextSize(14f * density);
+                textPaint.setColor(0xFFFFC107);
+                canvas.drawText("🔍 SCAN ROUTE WITH DIJKSTRA", w / 2f, btnY + 5f * density, textPaint);
                 break;
             }
             case 2: { // Dijkstra Grid
@@ -524,7 +619,7 @@ public class ColonyGameView extends View {
                 textPaint.setTextSize(12f * density);
                 textPaint.setColor(0xFFE2E8F0);
                 textPaint.setFakeBoldText(false);
-                canvas.drawText("Tap adjacent cells from START (0,0) to ROVER (5,5) with minimal risk.", w / 2f, 56f * density, textPaint);
+                canvas.drawText("Tap adjacent cells from START (0,0) to ROVER (5,5) or tap button below to Scan.", w / 2f, 56f * density, textPaint);
 
                 int totalRisk = 0;
                 for (int[] step : dijkstraPath) totalRisk += dijkstraWeights[step[1]][step[0]];
@@ -556,15 +651,19 @@ public class ColonyGameView extends View {
                     }
                 }
 
-                // Draw path line
+                // Draw path lines with directional arrows
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(4f * density);
                 paint.setColor(0xFFFFC107);
                 for (int i = 0; i < dijkstraPath.size() - 1; i++) {
                     int[] p1 = dijkstraPath.get(i);
                     int[] p2 = dijkstraPath.get(i + 1);
-                    canvas.drawLine(startX + (p1[0] + 0.5f) * cellSize, startY + (p1[1] + 0.5f) * cellSize,
-                            startX + (p2[0] + 0.5f) * cellSize, startY + (p2[1] + 0.5f) * cellSize, paint);
+                    float x1 = startX + (p1[0] + 0.5f) * cellSize;
+                    float y1 = startY + (p1[1] + 0.5f) * cellSize;
+                    float x2 = startX + (p2[0] + 0.5f) * cellSize;
+                    float y2 = startY + (p2[1] + 0.5f) * cellSize;
+                    canvas.drawLine(x1, y1, x2, y2, paint);
+                    drawArrow(canvas, x1, y1, x2, y2, paint, density);
                 }
 
                 // Draw Path Points
@@ -586,6 +685,21 @@ public class ColonyGameView extends View {
                 paint.setColor(0xFFFF5252);
                 canvas.drawCircle(startX + 5.5f * cellSize, startY + 5.5f * cellSize, cellSize * 0.3f, paint);
                 canvas.drawText("ROVER", startX + 5.5f * cellSize, startY + 5.5f * cellSize + 3f * density, textPaint);
+
+                // Draw SCAN ROUTE (DIJKSTRA) Button
+                float btnY = h - 60f * density;
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(0xFF1E293B);
+                RectF bScan = new RectF(w * 0.20f, btnY - 20f * density, w * 0.80f, btnY + 20f * density);
+                canvas.drawRoundRect(bScan, 12f, 12f, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(2f * density);
+                paint.setColor(0xFFFFC107);
+                canvas.drawRoundRect(bScan, 12f, 12f, paint);
+
+                textPaint.setTextSize(14f * density);
+                textPaint.setColor(0xFFFFC107);
+                canvas.drawText("🔍 SCAN ROUTE WITH DIJKSTRA", w / 2f, btnY + 5f * density, textPaint);
                 break;
             }
             case 3: { // Edmonds-Karp Flow Network

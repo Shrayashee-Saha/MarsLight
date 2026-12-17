@@ -11,7 +11,7 @@ import android.view.View;
 
 import java.util.List;
 
-/** Draws the Mars map, the astronaut, the joystick and the scanned route. Runs the game loop. */
+/** Draws the Mars map, the astronaut, the permanent joystick controller and the Dijkstra scanned route. Runs the game loop. */
 public class GameView extends View {
 
     public interface Listener {
@@ -21,6 +21,7 @@ public class GameView extends View {
 
     private final World world = new World(LevelConfig.get(1));
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float density;
     private final float tile;            // tile size in pixels
     private final float speed = 3.5f;    // tiles per second
@@ -37,7 +38,7 @@ public class GameView extends View {
     private String message = "Find the stranded rover!";
     private float messageTime = 0;
 
-    // floating joystick
+    // controller joystick (permanent at bottom left)
     private boolean joyActive = false;
     private float joyBaseX, joyBaseY, knobX, knobY;
     private float joyDX, joyDY;          // -1..1
@@ -69,8 +70,8 @@ public class GameView extends View {
             return;
         }
         route = p;
-        routeTime = 6f;
-        setMessage("Route: " + (p.size() - 1) + " steps, effort " + world.pathCost(p));
+        routeTime = 8f;
+        setMessage("Dijkstra Route: " + (p.size() - 1) + " steps, effort " + world.pathCost(p));
     }
 
     private void setMessage(String m) {
@@ -80,18 +81,27 @@ public class GameView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent e) {
+        float x = e.getX(), y = e.getY();
+        float defaultBaseX = 100f * density;
+        float defaultBaseY = getHeight() - 120f * density;
+
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 joyActive = true;
-                joyBaseX = e.getX();
-                joyBaseY = e.getY();
+                if (Math.hypot(x - defaultBaseX, y - defaultBaseY) < joyRadius * 1.8f) {
+                    joyBaseX = defaultBaseX;
+                    joyBaseY = defaultBaseY;
+                } else {
+                    joyBaseX = x;
+                    joyBaseY = y;
+                }
                 knobX = joyBaseX;
                 knobY = joyBaseY;
                 joyDX = 0;
                 joyDY = 0;
                 return true;
             case MotionEvent.ACTION_MOVE: {
-                float dx = e.getX() - joyBaseX, dy = e.getY() - joyBaseY;
+                float dx = x - joyBaseX, dy = y - joyBaseY;
                 float d = (float) Math.sqrt(dx * dx + dy * dy);
                 if (d > joyRadius && d > 0) {
                     dx = dx / d * joyRadius;
@@ -197,7 +207,7 @@ public class GameView extends View {
         float camX = clamp(px * tile - w / 2f, 0, World.W * tile - w);
         float camY = clamp(py * tile - h / 2f, 0, World.H * tile - h);
 
-        // terrain, with fog of war outside a radius around the astronaut
+        // terrain grid with fog of war
         int x0 = Math.max(0, (int) (camX / tile));
         int x1 = Math.min(World.W - 1, (int) ((camX + w) / tile) + 1);
         int y0 = Math.max(0, (int) (camY / tile));
@@ -221,7 +231,7 @@ public class GameView extends View {
             }
         }
 
-        // scanned route from Dijkstra (dashed yellow line)
+        // scanned route from Dijkstra with directional arrows
         if (route != null && routeTime > 0) {
             Path p = new Path();
             boolean first = true;
@@ -240,7 +250,17 @@ public class GameView extends View {
             paint.setPathEffect(new DashPathEffect(new float[]{12f * density, 8f * density}, 0));
             c.drawPath(p, paint);
             paint.setPathEffect(null);
-            paint.setStyle(Paint.Style.FILL);
+
+            // Draw directional path arrows along Dijkstra route
+            for (int i = 0; i < route.size() - 1; i += 2) {
+                int[] s1 = route.get(i);
+                int[] s2 = route.get(i + 1);
+                float rx1 = (s1[0] + 0.5f) * tile - camX;
+                float ry1 = (s1[1] + 0.5f) * tile - camY;
+                float rx2 = (s2[0] + 0.5f) * tile - camX;
+                float ry2 = (s2[1] + 0.5f) * tile - camY;
+                drawArrowHead(c, rx1, ry1, rx2, ry2, paint, density);
+            }
         }
 
         // rover beacon, visible when close
@@ -278,19 +298,53 @@ public class GameView extends View {
         c.drawPath(arrow, paint);
         c.restore();
 
-        // joystick
-        if (joyActive) {
-            paint.setColor(0x44FFFFFF);
-            c.drawCircle(joyBaseX, joyBaseY, joyRadius, paint);
-            paint.setColor(0xAA22D3EE);
-            c.drawCircle(knobX, knobY, joyRadius * 0.4f, paint);
-        }
+        // Permanent Onscreen Controller D-Pad / Joystick Overlay
+        float baseCX = joyActive ? joyBaseX : 100f * density;
+        float baseCY = joyActive ? joyBaseY : h - 120f * density;
+        float kX = joyActive ? knobX : baseCX;
+        float kY = joyActive ? knobY : baseCY;
+
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(0x4415192D);
+        c.drawCircle(baseCX, baseCY, joyRadius, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(2f * density);
+        paint.setColor(0xFF22D3EE);
+        c.drawCircle(baseCX, baseCY, joyRadius, paint);
+
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(joyActive ? 0xEE22D3EE : 0xAAFFC107);
+        c.drawCircle(kX, kY, joyRadius * 0.4f, paint);
+
+        // Controller labels
+        textPaint.setTextSize(12f * density);
+        textPaint.setColor(0xFFFFFFFF);
+        textPaint.setTextAlign(Paint.Align.CENTER);
+        textPaint.setFakeBoldText(true);
+        c.drawText("▲", baseCX, baseCY - joyRadius + 18f * density, textPaint);
+        c.drawText("▼", baseCX, baseCY + joyRadius - 6f * density, textPaint);
+        c.drawText("◄", baseCX - joyRadius + 12f * density, baseCY + 4f * density, textPaint);
+        c.drawText("►", baseCX + joyRadius - 12f * density, baseCY + 4f * density, textPaint);
 
         if (finished) {
             c.drawColor(0x99000000);
         } else {
             postInvalidateOnAnimation();
         }
+    }
+
+    private void drawArrowHead(Canvas canvas, float x1, float y1, float x2, float y2, Paint paint, float density) {
+        float angle = (float) Math.atan2(y2 - y1, x2 - x1);
+        float arrowLen = 10f * density;
+        float arrowAngle = (float) Math.toRadians(25);
+
+        float px1 = x2 - arrowLen * (float) Math.cos(angle - arrowAngle);
+        float py1 = y2 - arrowLen * (float) Math.sin(angle - arrowAngle);
+        float px2 = x2 - arrowLen * (float) Math.cos(angle + arrowAngle);
+        float py2 = y2 - arrowLen * (float) Math.sin(angle + arrowAngle);
+
+        canvas.drawLine(x2, y2, px1, py1, paint);
+        canvas.drawLine(x2, y2, px2, py2, paint);
     }
 
     private static float clamp(float v, float lo, float hi) {
