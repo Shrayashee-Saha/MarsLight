@@ -252,14 +252,14 @@ public class GameView extends View {
             paint.setPathEffect(null);
 
             // Draw directional path arrows along Dijkstra route
-            for (int i = 0; i < route.size() - 1; i += 2) {
+            for (int i = 0; i < route.size() - 1; i++) {
                 int[] s1 = route.get(i);
                 int[] s2 = route.get(i + 1);
                 float rx1 = (s1[0] + 0.5f) * tile - camX;
                 float ry1 = (s1[1] + 0.5f) * tile - camY;
                 float rx2 = (s2[0] + 0.5f) * tile - camX;
                 float ry2 = (s2[1] + 0.5f) * tile - camY;
-                drawArrowHead(c, rx1, ry1, rx2, ry2, paint, density);
+                drawArrowHead(c, rx1, ry1, rx2, ry2, density);
             }
         }
 
@@ -333,18 +333,26 @@ public class GameView extends View {
         }
     }
 
-    private void drawArrowHead(Canvas canvas, float x1, float y1, float x2, float y2, Paint paint, float density) {
+    private void drawArrowHead(Canvas canvas, float x1, float y1, float x2, float y2, float density) {
         float angle = (float) Math.atan2(y2 - y1, x2 - x1);
-        float arrowLen = 10f * density;
-        float arrowAngle = (float) Math.toRadians(25);
+        float arrowLen = 14f * density;
+        float arrowAngle = (float) Math.toRadians(30);
 
         float px1 = x2 - arrowLen * (float) Math.cos(angle - arrowAngle);
         float py1 = y2 - arrowLen * (float) Math.sin(angle - arrowAngle);
         float px2 = x2 - arrowLen * (float) Math.cos(angle + arrowAngle);
         float py2 = y2 - arrowLen * (float) Math.sin(angle + arrowAngle);
 
-        canvas.drawLine(x2, y2, px1, py1, paint);
-        canvas.drawLine(x2, y2, px2, py2, paint);
+        Path arrowPath = new Path();
+        arrowPath.moveTo(x2, y2);
+        arrowPath.lineTo(px1, py1);
+        arrowPath.lineTo(px2, py2);
+        arrowPath.close();
+
+        Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        fillPaint.setStyle(Paint.Style.FILL);
+        fillPaint.setColor(0xFFFFC107);
+        canvas.drawPath(arrowPath, fillPaint);
     }
 
     private static float clamp(float v, float lo, float hi) {

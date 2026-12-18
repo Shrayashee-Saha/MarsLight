@@ -420,13 +420,37 @@ public class MarsRenderer implements GLSurfaceView.Renderer {
         // astronaut
         drawAstronaut(px, heightAt(px, py), py);
 
-        // Dijkstra route (flat yellow line)
+        // Dijkstra route (glowing yellow line + 3D directional arrow markers)
         if (route != null && routeTime > 0 && routeVertexCount > 0) {
             flat.use();
             GLES20.glUniformMatrix4fv(flat.uniform("uMVP"), 1, false, vp, 0);
-            GLES20.glUniform4f(flat.uniform("uColor"), 1f, 0.76f, 0.03f, 1f);
-            GLES20.glLineWidth(3f);
+            GLES20.glUniform4f(flat.uniform("uColor"), 1f, 0.85f, 0.1f, 1f);
+            GLES20.glLineWidth(6f);
             routeBuf.draw(flat, GLES20.GL_LINE_STRIP);
+
+            // Draw prominent 3D directional arrow markers along the Dijkstra route steps
+            for (int i = 0; i < route.size() - 1; i++) {
+                int[] p1 = route.get(i);
+                int[] p2 = route.get(i + 1);
+
+                float x1 = p1[0] + 0.5f, z1 = p1[1] + 0.5f;
+                float x2 = p2[0] + 0.5f, z2 = p2[1] + 0.5f;
+
+                float mx = (x1 + x2) / 2f;
+                float mz = (z1 + z2) / 2f;
+                float my = heightAt(mx, mz) + 0.35f;
+
+                float dx = x2 - x1;
+                float dz = z2 - z1;
+
+                // Base block
+                drawLit(cubeMesh, 1f, 0.76f, 0.03f, mx, my, mz, 0.35f, 0.18f, 0.35f);
+
+                // Arrow head block pointing in step direction (dx, dz)
+                float tipX = mx + dx * 0.28f;
+                float tipZ = mz + dz * 0.28f;
+                drawLit(cubeMesh, 1f, 0.95f, 0.2f, tipX, my + 0.05f, tipZ, 0.24f, 0.24f, 0.24f);
+            }
         }
 
         // dust storm
